@@ -3,6 +3,13 @@ import pandas as pd
 
 TARGET = "readiness_tomorrow"
 
+# What the model may look at. Date, player and the target are left out.
+FEATURES = [
+    "daily_load", "readiness", "fatigue", "mood", "soreness", "stress",
+    "sleep_quality", "sleep_duration", "load_7d_avg", "sleep_debt",
+    "soreness_change",
+]
+
 
 def load_data():
     """Read the training rows (older dates) and test rows (newer dates)."""
