@@ -6,3 +6,4 @@ data/source/
 data/clean/features.csv
 data/clean/train.csv
 data/clean/test.csv
+models/*.joblib

@@ -1,0 +1,30 @@
+{
+  "model": "gradient_boosting",
+  "features": [
+    "daily_load",
+    "readiness",
+    "fatigue",
+    "mood",
+    "soreness",
+    "stress",
+    "sleep_quality",
+    "sleep_duration",
+    "load_7d_avg",
+    "sleep_debt",
+    "soreness_change"
+  ],
+  "test_scores": {
+    "gradient_boosting": {
+      "mae": 0.772,
+      "rmse": 1.104
+    },
+    "baseline": {
+      "mae": 0.792,
+      "rmse": 1.289
+    },
+    "random_forest": {
+      "mae": 0.794,
+      "rmse": 1.13
+    }
+  }
+}
