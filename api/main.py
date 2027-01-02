@@ -6,6 +6,7 @@ import pandas as pd
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
+from api.database import save_prediction
 from scripts.check_data import LIMITS
 
 model = joblib.load("models/model.joblib")
@@ -23,6 +24,7 @@ def limited(column):
 
 class PlayerDay(BaseModel):
     """One player's report for today. Higher scores mean better."""
+    player: str | None = Field(default=None, max_length=100)  # optional
     readiness: int = limited("readiness")
     fatigue: int = limited("fatigue")
     mood: int = limited("mood")
@@ -52,4 +54,9 @@ def health():
 def predict(day: PlayerDay):
     prediction = float(model.predict(make_features(day))[0])
     prediction = min(max(prediction, 1), 10)  # stay on the 1-10 scale
-    return {"readiness_tomorrow": round(prediction, 1)}
+    prediction = round(prediction, 1)
+
+    # The answer is still returned if the database is not running
+    inputs = day.model_dump(exclude={"player"})
+    saved = save_prediction(day.player, inputs, prediction)
+    return {"readiness_tomorrow": prediction, "saved": saved}
