@@ -6,7 +6,7 @@ from pathlib import Path
 import joblib
 
 from compare_models import compare
-from model_tools import FEATURES
+from model_tools import FEATURES, load_data
 
 FOLDER = Path("models")
 
@@ -17,9 +17,14 @@ best = table.index[0]   # the table is sorted, so the first row is the best
 if best == "baseline":
     sys.exit("The baseline won, so there is no trained model to save.")
 
+# The middle value of each input, used later to explain low predictions
+train, test = load_data()
+normal_values = train[FEATURES].median().to_dict()
+
 info = {
     "model": best,
     "features": FEATURES,
+    "normal_values": normal_values,
     "test_scores": table.to_dict(orient="index"),
 }
 

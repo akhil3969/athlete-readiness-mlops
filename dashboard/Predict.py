@@ -41,5 +41,12 @@ if clicked:
 
     answer = response.json()
     st.metric("Readiness tomorrow (1-10)", answer["readiness_tomorrow"])
+
+    if answer["reasons"]:
+        st.warning("Low readiness expected. What pulls the prediction down:")
+        for reason in answer["reasons"]:
+            st.write("-", reason)
+        st.caption("This explains the model. It is not medical advice.")
+
     if not answer["saved"]:
         st.caption("This prediction was not saved: no database connection.")

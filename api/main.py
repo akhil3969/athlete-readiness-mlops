@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from api.database import save_prediction
+from api.reasons import find_reasons
 from scripts.check_data import LIMITS
 
 model = joblib.load("models/model.joblib")
@@ -23,7 +24,7 @@ def limited(column):
 
 
 class PlayerDay(BaseModel):
-    """One player's report for today. Higher scores mean better."""
+    """One player's report for today. Higher scores appear to mean better."""
     player: str | None = Field(default=None, max_length=100)  # optional
     readiness: int = limited("readiness")
     fatigue: int = limited("fatigue")
@@ -45,6 +46,11 @@ def make_features(day):
     return pd.DataFrame([values])[info["features"]]
 
 
+def predict_day(day):
+    prediction = float(model.predict(make_features(day))[0])
+    return min(max(prediction, 1), 10)  # stay on the 1-10 scale
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "model": info["model"]}
@@ -52,11 +58,10 @@ def health():
 
 @app.post("/predict")
 def predict(day: PlayerDay):
-    prediction = float(model.predict(make_features(day))[0])
-    prediction = min(max(prediction, 1), 10)  # stay on the 1-10 scale
-    prediction = round(prediction, 1)
+    prediction = round(predict_day(day), 1)
+    reasons = find_reasons(day, info["normal_values"], predict_day)
 
     # The answer is still returned if the database is not running
     inputs = day.model_dump(exclude={"player"})
     saved = save_prediction(day.player, inputs, prediction)
-    return {"readiness_tomorrow": prediction, "saved": saved}
+    return {"readiness_tomorrow": prediction, "reasons": reasons, "saved": saved}
